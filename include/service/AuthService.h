@@ -2,7 +2,7 @@
 
 #include "model/UserModel.h"
 #include "model/UserSessionModel.h"
-#include "utils/types.h"
+#include "utils/ResultCode.h"
 
 
 namespace my
