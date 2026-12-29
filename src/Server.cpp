@@ -75,6 +75,7 @@ bool parseCookie(qinmo::StringView cookie, qinmo::StringView name, qinmo::String
 Server::Server(qinmo::net::EventLoop* loop, const qinmo::net::InetAddr& listenAddr, unsigned int numSubThread)
     : server_(loop, listenAddr, numSubThread, false)
     , authController_(users_, sessions_)
+    , staticFileController_("../res")
     , routes_(RouteType::None)
 {
     // set route
@@ -103,28 +104,23 @@ Server::Server(qinmo::net::EventLoop* loop, const qinmo::net::InetAddr& listenAd
         [this](Context& context)
         {
             auto ct = contexts_.getContext(context.connection());
-            // invalid request
             if (!ct.routeResult.isMatched() || RouteType::None == ct.routeResult.getRoute())
             {
-                // if (Method::Get == context.reqMethod())
-                //     sendHtml(context, StateCode::Code200, context.reqPath());
-                // else
-                //     sendJsonInvalid(context);
+                staticFileController_.handle(context, { ct.body.data(), ct.body.size() });
+                if (!context.resEnd())
+                    context.conClose();
 
-                QINMO_DEBUG("not match : ", context.resEnd());
                 return;
             }
 
             context.resSetKeepAlive();
             context.resSetHeader("Cache-Control", "no-store");
-
-            // different route
             switch (ct.routeResult.getRoute())
             {
                 case RouteType::Register: authController_.registerUser(context, { ct.body.data(), ct.body.size() }); break;
                 case RouteType::Login: authController_.login(context, { ct.body.data(), ct.body.size() }); break;
                 case RouteType::Logout: authController_.logout(context, { ct.body.data(), ct.body.size() }); break;
-                case RouteType::Index: indexMessage(context); break;
+                case RouteType::Index: staticFileController_.index(context); break;
             }
 
             if (!context.resEnd())

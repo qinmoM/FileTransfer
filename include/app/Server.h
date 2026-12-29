@@ -1,8 +1,9 @@
 #pragma once
 
-#include "controller/AuthController.h"
-#include "json.hpp"
 #include <qinmo/net.h>
+
+#include "controller/AuthController.h"
+#include "controller/StaticFileController.h"
 
 namespace my
 {
@@ -31,9 +32,7 @@ private:
         Index
     };
 
-    // using json = nlohmann::json;
     using Context = qinmo::net::http::Context;
-    // using Error = Context::Error;
     template <typename T>
     using Contexts = qinmo::net::Contexts<T>;
     using Method = qinmo::net::http::Method;
@@ -43,8 +42,6 @@ private:
     using RouteResult = qinmo::net::http::RouteResult<RouteType>;
     using CRTcpConnPtr = qinmo::net::CRTcpConnPtr;
     using Handle = std::function<void(Context&, qinmo::StringView)>;
-
-    // const std::size_t tokenHashSize = 32;
 
 private:
     struct ContextType
@@ -58,6 +55,7 @@ private:
     RouteRules routes_;
 
     AuthController authController_;
+    StaticFileController staticFileController_;
 
     Contexts<ContextType> contexts_;
 
