@@ -9,18 +9,6 @@
 namespace my
 {
 
-
-enum class RouteType
-{
-    None,
-    Register,
-    Login,
-    Logout,
-    Index
-};
-
-
-
 enum class ResultCode
 {
     Success = 0,                    // ok
