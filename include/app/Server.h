@@ -47,15 +47,19 @@ private:
     // const std::size_t tokenHashSize = 32;
 
 private:
-    void addRoute(Method method, qinmo::StringView pattern, RouteType mappedValue, Handle handle);
+    struct ContextType
+    {
+        RouteResult routeResult;
+        std::string body;
+    };
+
 
     HttpServer server_;
     RouteRules routes_;
 
     AuthController authController_;
 
-    Contexts<RouteResult> routeResults_;
-    Contexts<std::string> bodies_;
+    Contexts<ContextType> contexts_;
 
     UserModel users_;
     UserSessionModel sessions_;
