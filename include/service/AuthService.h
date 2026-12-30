@@ -38,7 +38,7 @@ public:
     //     return {};
     // }
 
-    ResultCode login(qinmo::StringView email, qinmo::StringView password);
+    ResultCode login(qinmo::StringView email, qinmo::StringView password, std::string& token);
     // {
     //     std::string normalizedEmail = normalizeEmail(email);
     //

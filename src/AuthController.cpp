@@ -20,20 +20,24 @@ void AuthController::registerUser(Context& context, qinmo::StringView body)
 
 void AuthController::login(Context& context, qinmo::StringView body)
 {
-    // LoginRequest request;
+    json::Json js;
 
-    // if (!json::parse(body, request))
-    //     return context::invalid(context);
+    if (!json::parse(body, js))
+        return context::sendJsonByResult(context, ResultCode::FailedParseformat);
 
-    // LoginResult result = service_.login(request.email, request.password);
+    if (!json::hasString(js, "email") || !json::hasString(js, "password"))
+        return context::sendJsonByResult(context, ResultCode::InvalidRequest);
 
-    // if (!result)
-    //     return context::fromError(context, result.error);
+    std::string token;
+    ResultCode result = service_.login(js["email"], js["password"], token);
+    if (ResultCode::Success == result && !context::setCookie(context, token, 86400))
+    {
+        QINMO_ERROR("failed to set token in cookie");
+        context.conClose();
+        return;
+    }
 
-    // // Cookie belongs to HTTP layer.
-    // Cookie::setSessionToken(context, result.token);
-
-    // context::sendJson(context, 200, ResultCode::Success, "success");
+    context::sendJsonByResult(context, result);
 }
 
 void AuthController::logout(Context& context, qinmo::StringView body)

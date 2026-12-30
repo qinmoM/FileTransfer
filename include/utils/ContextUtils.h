@@ -52,4 +52,11 @@ inline void sendJsonByResult(Context& context, ResultCode code, const Json& data
 
     sendJson(context, sc, code, message, data);
 }
+
+
+inline bool setCookie(Context& context, const std::string& base64url, uint64_t maxAgeSeconds)
+{
+    ;
+}
+
 } // namespace my::context
