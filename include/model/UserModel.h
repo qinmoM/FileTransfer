@@ -2,7 +2,6 @@
 
 #include "model/entity/Entity.h"
 #include "db/SqlitePool.h"
-#include <qinmo/base/Timestamp.h>
 
 namespace my
 {
