@@ -42,14 +42,20 @@ void AuthController::login(Context& context, qinmo::StringView body)
 
 void AuthController::logout(Context& context, qinmo::StringView body)
 {
-    // std::string token;
+    qinmo::StringView sv = "Cookie";
+    qinmo::StringView val;
+    if (!context.reqSingleHeader(sv) || !http::extractInCookie(sv, "session", val))
+        return context::sendJsonByResult(context, ResultCode::InvalidRequest);
 
-    // if (Cookie::getSessionToken(context, token))
-    //     service_.logout(token);
+    ResultCode result = service_.logout(val);
+    if (!context::setCookie(context, "", 0))
+    {
+        QINMO_ERROR("failed to clear token in cookie");
+        context.conClose();
+        return;
+    }
 
-    // Cookie::clearSession(context);
-
-    // context::sendJson(context, 200, ResultCode::Success, "success");
+    context::sendJsonByResult(context, result);
 }
 
 } // namespace my
