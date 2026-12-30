@@ -6,7 +6,7 @@
 #include <qinmo/tool/StringView.h>
 #include <limits>
 
-namespace my
+namespace my::crypto
 {
 
 /// @brief get `byte`-byte crypto rand string
@@ -319,4 +319,4 @@ inline std::string base64url_decode_t(qinmo::StringView encoded)
     return bytes;
 }
 
-} // namespace my
+} // namespace my::crypto
