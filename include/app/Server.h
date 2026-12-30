@@ -51,6 +51,9 @@ private:
     };
 
 
+    void handle(Context& context, const ContextType& ct);
+
+
     HttpServer server_;
     RouteRules routes_;
 

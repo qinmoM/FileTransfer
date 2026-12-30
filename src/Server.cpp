@@ -36,29 +36,32 @@ Server::Server(qinmo::net::EventLoop* loop, const qinmo::net::InetAddr& listenAd
         [this](Context& context)
         {
             auto ct = contexts_.getContext(context.connection());
+
             if (!ct.routeResult.isMatched() || RouteType::None == ct.routeResult.getRoute())
-            {
                 staticFileController_.handle(context, { ct.body.data(), ct.body.size() });
-                if (!context.resEnd())
-                    context.conClose();
-
-                return;
-            }
-
-            context.resSetKeepAlive();
-            context.resSetHeader("Cache-Control", "no-store");
-            switch (ct.routeResult.getRoute())
-            {
-                case RouteType::Register: authController_.registerUser(context, { ct.body.data(), ct.body.size() }); break;
-                case RouteType::Login: authController_.login(context, { ct.body.data(), ct.body.size() }); break;
-                case RouteType::Logout: authController_.logout(context, { ct.body.data(), ct.body.size() }); break;
-                case RouteType::Index: staticFileController_.index(context); break;
-            }
+            else
+                handle(context, ct);
 
             if (!context.resEnd())
                 context.conClose();
         });
 }
+
+void Server::handle(Context& context, const ContextType& ct)
+{
+    context.resSetKeepAlive();
+    context.resSetHeader("Cache-Control", "no-store");
+
+    switch (ct.routeResult.getRoute())
+    {
+        case RouteType::Register: authController_.registerUser(context, { ct.body.data(), ct.body.size() }); break;
+        case RouteType::Login: authController_.login(context, { ct.body.data(), ct.body.size() }); break;
+        case RouteType::Logout: authController_.logout(context, { ct.body.data(), ct.body.size() }); break;
+        case RouteType::Index: staticFileController_.index(context); break;
+    }
+}
+
+
 
 void Server::start()
 {
