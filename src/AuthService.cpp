@@ -51,8 +51,7 @@ ResultCode AuthService::login(qinmo::StringView email, qinmo::StringView passwor
     session.user_id = user.id;
     std::copy(tokenHash.begin(), tokenHash.end(), session.token_hash.begin());
 
-    int num = 0;
-    if (!crypto::base64url_encode(token, base64urlToken) || !sessions_.insert(session, num))
+    if (!crypto::base64url_encode(token, base64urlToken) || !sessions_.insert(session))
     {
         base64urlToken.clear();
         return ResultCode::InternalError;
@@ -79,8 +78,8 @@ ResultCode AuthService::logout(qinmo::StringView token)
 
 
 
-ResultCode AuthService::authenticate(qinmo::StringView token);
-// {
+ResultCode AuthService::authenticate(qinmo::StringView token)
+{
 //     if (token.empty())
 //         return AuthError::InvalidToken;
 //
@@ -101,7 +100,7 @@ ResultCode AuthService::authenticate(qinmo::StringView token);
 //     result.userId = session.user_id;
 //
 //     return result;
-// }
+}
 
 
 
