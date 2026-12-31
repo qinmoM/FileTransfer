@@ -1,5 +1,4 @@
 #include "service/AuthService.h"
-#include "utils/crypto.h"
 
 namespace my
 {
@@ -62,6 +61,24 @@ ResultCode AuthService::login(qinmo::StringView email, qinmo::StringView passwor
 //     return result;
 // }
 
+ResultCode AuthService::logout(qinmo::StringView token)
+{
+    std::string val;
+    if (!crypto::base64url_decode(token, val) || crypto::Sha256Size != val.size())
+        return ResultCode::Success;
+
+    std::string tokenHash = crypto::sha256(val);
+    if (crypto::Sha256Size != tokenHash.size())
+        return ResultCode::Success;
+
+    if (!sessions_.revokeByTokenHash(tokenHash))
+        return ResultCode::InternalError;
+
+    return ResultCode::Success;
+}
+
+
+
 ResultCode AuthService::authenticate(qinmo::StringView token);
 // {
 //     if (token.empty())
@@ -84,19 +101,6 @@ ResultCode AuthService::authenticate(qinmo::StringView token);
 //     result.userId = session.user_id;
 //
 //     return result;
-// }
-
-ResultCode AuthService::logout(qinmo::StringView token);
-// {
-//     if (token.empty())
-//         return AuthError::InvalidToken;
-//
-//     std::string tokenHash = Sha256::digest(token);
-//
-//     if (!sessions_.revokeByTokenHash(tokenHash))
-//         return AuthError::DatabaseError;
-//
-//     return {};
 // }
 
 } // namespace my
