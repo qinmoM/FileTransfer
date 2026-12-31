@@ -41,7 +41,7 @@ public:
     bool findByTokenHash(qinmo::StringView tokenHash, UserSession& session, bool& isNonExists)
     {
         isNonExists = false;
-        if (tokenHash.size() != 32)
+        if (tokenHash.size() != crypto::Sha256Size)
             return false;
 
         auto conn = SqlitePool::getInstance().borrow();
@@ -146,7 +146,7 @@ public:
     /// @return true if the update succeeds, including an absent or already revoked session
     bool revokeByTokenHash(qinmo::StringView tokenHash)
     {
-        if (tokenHash.size() != 32)
+        if (tokenHash.size() != crypto::Sha256Size)
             return false;
 
         auto conn = SqlitePool::getInstance().borrow();

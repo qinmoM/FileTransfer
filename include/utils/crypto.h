@@ -25,14 +25,16 @@ inline std::string get_rand_bytes(std::size_t byte)
 
 
 
+constexpr uint32_t Sha256Size = 32;
+
 /// @brief calculate SHA-256
 /// @return returns a 32-byte SHA-256 result on success; otherwise returns an empty string
 inline std::string sha256(qinmo::StringView sv)
 {
-    std::string res(32, '\0');
+    std::string res(Sha256Size, '\0');
     std::size_t digest_size = 0;
     int ret = EVP_Q_digest(NULL, "SHA256", NULL, sv.data(), sv.size(), reinterpret_cast<unsigned char*>(&res[0]), &digest_size);
-    if (1 != ret || 32 != digest_size)
+    if (1 != ret || Sha256Size != digest_size)
         return std::string();
 
     return res;
@@ -90,7 +92,7 @@ inline std::string uuid_v4_t()
 
 
 /// @brief encode PHC use Argon2id hash
-/// @return returns argon2id hash string on success; otherwise returns an empty string
+/// @return returns a 32-byte argon2id hash string on success; otherwise returns an empty string
 inline std::string argon2id_encoded(qinmo::StringView password)
 {
     constexpr uint32_t memory = 65536;  // 64MiB
