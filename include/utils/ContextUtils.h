@@ -2,6 +2,7 @@
 
 #include "utils/JsonUtils.h"
 #include <qinmo/net/http/Context.h>
+#include <fstream>
 
 
 namespace my::context
@@ -54,9 +55,38 @@ inline void sendJsonByResult(Context& context, ResultCode code, const Json& data
 }
 
 
+
+inline void sendFile(Context& context, StateCode stateCode, qinmo::StringView path)
+{
+    // std::string str;
+    // std::ifstream fs("../res" + path.to_string(), std::ios::in);
+    // if (!fs.is_open())
+    //     return sendNotFound(context);
+
+    // fs.seekg(0, std::ios::end);
+    // std::size_t len = fs.tellg();
+    // fs.seekg(0, std::ios::beg);
+    // str.resize(len);
+    // fs.read(&(str[0]), str.size());
+    // if (!fs && !fs.eof())
+    //     return sendJsonInternalError(context);
+
+    // if (!context.resSetStateCode(stateCode) ||
+    //     !context.resSetHeader("Content-Type", "text/html; charset=utf-8") ||
+    //     !context.resSetLength(str.size()) ||
+    //     !context.resSend(str) )
+    // {
+    //     QINMO_DEBUG("failed to send html, close connection");
+    //     context.conClose();
+    // }
+}
+
+
+
 inline bool setCookie(Context& context, const std::string& base64url, uint64_t maxAgeSeconds)
 {
-    ;
+    return context.resSetHeader("Set-Cookie", "session=" + base64url + 
+        "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + std::to_string(maxAgeSeconds));
 }
 
 } // namespace my::context
