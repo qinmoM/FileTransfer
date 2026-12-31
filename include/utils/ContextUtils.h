@@ -13,8 +13,6 @@ using StateCode = qinmo::net::http::StateCode;
 using Json = my::json::Json;
 
 
-namespace detail
-{
 class MimeTypes
 {
 public:
@@ -70,7 +68,6 @@ private:
         return mimeTypes;
     }
 };
-} // namespace detail
 
 
 
@@ -84,14 +81,26 @@ inline bool setCookie(Context& context, const std::string& base64url, uint64_t m
 
 inline void send(Context& context, StateCode stateCode, qinmo::StringView res)
 {
-    if (context.conShouldClose() ||
-        !context.resSetStateCode(stateCode) ||
+    if (!context.resSetStateCode(stateCode) ||
         !context.resSetLength(res.size()) ||
         !context.resSend(res) )
     {
         QINMO_ERROR("failed to send in context, close connection. fd=", context.connection()->getfd());
         context.conClose();
     }
+}
+
+
+inline void sendContent(Context& context, StateCode stateCode, qinmo::StringView data, qinmo::StringView mimeType)
+{
+    if (!context.resSetHeader("Content-Type", mimeType))
+    {
+        QINMO_ERROR("failed to set type, close connection. fd=", context.connection()->getfd(),
+            " type=", mimeType);
+
+        return context.conClose();
+    }
+    send(context, stateCode, data);
 }
 
 
@@ -102,15 +111,8 @@ inline void sendJson(Context& context, StateCode stateCode, ResultCode code, qin
     response["message"] = std::string(message.data(), message.size());
     response["data"] = data;
     std::string res = response.dump();
-
-    if (context.resSetHeader("Content-Type", "application/json; charset=utf-8"))
-    {
-        QINMO_ERROR("failed to set json type, close connection. fd=", context.connection()->getfd());
-        return context.conClose();
-    }
-    send(context, stateCode, { res.data(), res.size() });
+    sendContent(context, stateCode, { res.data(), res.size() }, "application/json");
 }
-
 inline void sendJsonByResult(Context& context, ResultCode code, const Json& data = nullptr)
 {
     StateCode sc = StateCode::Unknown;
@@ -132,36 +134,6 @@ inline void sendJsonByResult(Context& context, ResultCode code, const Json& data
     }
 
     sendJson(context, sc, code, message, data);
-}
-
-
-inline void sendFile(Context& context, StateCode stateCode, qinmo::StringView path, qinmo::StringView mimeType)
-{
-    // std::string str;
-    // std::ifstream fs("../res" + path.to_string(), std::ios::in | std::ios::binary);
-    // if (!fs.is_open())
-    //     return send(context, StateCode::Code404, "<h1>404 Not Found</h1>");
-
-    // fs.seekg(0, std::ios::end);
-    // std::size_t len = fs.tellg();
-    // fs.seekg(0, std::ios::beg);
-    // str.resize(len);
-    // fs.read(&(str[0]), str.size());
-    // if (!fs && !fs.eof())
-    //     return send(context, StateCode::Code500, "<h1>500 Server Error</h1>");
-
-    std::string m(mimeType.data(), mimeType.size());
-    for (char& c : m)
-        c = qinmo::toLower(c);
-
-    if (!context.resSetHeader("Content-Type", detail::MimeTypes::getType(m)))
-    {
-        QINMO_ERROR("failed to set type, close connection. fd=", context.connection()->getfd(),
-            " type=", detail::MimeTypes::getType(m));
-
-        return context.conClose();
-    }
-    send(context, stateCode, str);
 }
 
 } // namespace my::context
