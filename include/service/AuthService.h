@@ -17,7 +17,9 @@ public:
     { }
 
     ResultCode registerUser(qinmo::StringView email, qinmo::StringView password);
-    ResultCode login(qinmo::StringView email, qinmo::StringView password, std::string& token);
+    /// @param base64urlToken output base64url token
+    ResultCode login(qinmo::StringView email, qinmo::StringView password, std::string& base64urlToken);
+    /// @param token base64url session token
     ResultCode logout(qinmo::StringView token);
 
     ResultCode authenticate(qinmo::StringView token);

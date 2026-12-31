@@ -29,37 +29,37 @@ ResultCode AuthService::registerUser(qinmo::StringView email, qinmo::StringView 
     return ResultCode::Success;
 }
 
-ResultCode AuthService::login(qinmo::StringView email, qinmo::StringView password, std::string& token);
-// {
-//     std::string normalizedEmail = normalizeEmail(email);
-//
-//     User user;
-//
-//     if (!users_.queryByEmail(normalizedEmail, user))
-//         return AuthError::IncorrectEmailOrPassword;
-//
-//     if (!PasswordHash::verify(user.password_hash, password))
-//         return AuthError::IncorrectEmailOrPassword;
-//
-//     // Generate random token
-//     std::string token = Random::generateToken();
-//
-//     std::string tokenHash = Sha256::digest(token);
-//
-//     UserSession session;
-//     session.user_id = user.id;
-//     session.token_hash = tokenHash;
-//     session.expires_at = calculateExpiration();
-//
-//     if (!sessions_.insert(session))
-//         return AuthError::DatabaseError;
-//
-//     LoginResult result;
-//     result.token = std::move(token);
-//     result.userId = user.id;
-//
-//     return result;
-// }
+ResultCode AuthService::login(qinmo::StringView email, qinmo::StringView password, std::string& base64urlToken)
+{
+    std::string normalizedEmail(email.data(), email.size());
+    normalizeEmail(normalizedEmail);
+
+    User user;
+    if (!users_.queryByEmail(normalizedEmail, user))
+        return ResultCode::IncorrectEmailOrPassword;
+
+    if (!crypto::argon2id_verify(user.password_hash, password))
+        return ResultCode::IncorrectEmailOrPassword;
+
+    // Generate random token
+    std::string token = crypto::get_rand_bytes(crypto::Sha256Size);
+    std::string tokenHash = crypto::sha256(token);
+    if (crypto::Sha256Size != token.size() || crypto::Sha256Size != tokenHash.size())
+        return ResultCode::InternalError;
+
+    UserSession session;
+    session.user_id = user.id;
+    std::copy(tokenHash.begin(), tokenHash.end(), session.token_hash.begin());
+
+    int num = 0;
+    if (!crypto::base64url_encode(token, base64urlToken) || !sessions_.insert(session, num))
+    {
+        base64urlToken.clear();
+        return ResultCode::InternalError;
+    }
+
+    return ResultCode::Success;
+}
 
 ResultCode AuthService::logout(qinmo::StringView token)
 {
@@ -102,5 +102,18 @@ ResultCode AuthService::authenticate(qinmo::StringView token);
 //
 //     return result;
 // }
+
+
+
+void AuthService::normalizeEmail(std::string& email)
+{
+    for (char& c : email)
+        c = qinmo::toLower(c);
+}
+
+bool AuthService::validateRegister(qinmo::StringView email, qinmo::StringView password)
+{
+    return true;
+}
 
 } // namespace my
