@@ -18,6 +18,28 @@ namespace detail
 class MimeTypes
 {
 public:
+    static qinmo::StringView getTypeByPath(qinmo::StringView path)
+    {
+        std::size_t pos = path.rfind('.');
+        if (pos == qinmo::StringView::npos)
+            return "application/octet-stream";
+
+        std::size_t slash = path.rfind('/');
+        if (slash != qinmo::StringView::npos && pos < slash)
+            return "application/octet-stream";
+
+        std::string ext(path.data() + pos, path.size() - pos);
+        for (char& c : ext)
+            c = qinmo::toLower(c);
+
+        const auto& types = getMap();
+        auto it = types.find(ext);
+        if (it != types.end())
+            return it->second;
+
+        return "application/octet-stream";
+    }
+
     static qinmo::StringView getType(qinmo::StringView name)
     {
         const auto& types = getMap();
@@ -115,18 +137,18 @@ inline void sendJsonByResult(Context& context, ResultCode code, const Json& data
 
 inline void sendFile(Context& context, StateCode stateCode, qinmo::StringView path, qinmo::StringView mimeType)
 {
-    std::string str;
-    std::ifstream fs("../res" + path.to_string(), std::ios::in | std::ios::binary);
-    if (!fs.is_open())
-        return send(context, StateCode::Code404, "<h1>404 Not Found</h1>");
+    // std::string str;
+    // std::ifstream fs("../res" + path.to_string(), std::ios::in | std::ios::binary);
+    // if (!fs.is_open())
+    //     return send(context, StateCode::Code404, "<h1>404 Not Found</h1>");
 
-    fs.seekg(0, std::ios::end);
-    std::size_t len = fs.tellg();
-    fs.seekg(0, std::ios::beg);
-    str.resize(len);
-    fs.read(&(str[0]), str.size());
-    if (!fs && !fs.eof())
-        return send(context, StateCode::Code500, "<h1>500 Server Error</h1>");
+    // fs.seekg(0, std::ios::end);
+    // std::size_t len = fs.tellg();
+    // fs.seekg(0, std::ios::beg);
+    // str.resize(len);
+    // fs.read(&(str[0]), str.size());
+    // if (!fs && !fs.eof())
+    //     return send(context, StateCode::Code500, "<h1>500 Server Error</h1>");
 
     std::string m(mimeType.data(), mimeType.size());
     for (char& c : m)
