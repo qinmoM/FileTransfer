@@ -2,7 +2,6 @@
 
 #include "model/UserModel.h"
 #include "model/UserSessionModel.h"
-#include "utils/ResultCode.h"
 
 
 namespace my
@@ -11,13 +10,18 @@ namespace my
 class StaticFileService
 {
 public:
-    explicit StaticFileService(std::string root)
-        : root_(std::move(root))
-    { }
+    enum class Result
+    {
+        Success,
+        NotFound,
+        Forbidden,
+        ParameterError,
+        InternalError
+    };
 
-    ResultCode readFile(qinmo::StringView path, std::string& content);
+    explicit StaticFileService(std::string root);
 
-    qinmo::StringView getMimeType(qinmo::StringView path) const;
+    Result readFile(qinmo::StringView path, std::string& content);
 
 private:
     std::string root_;
