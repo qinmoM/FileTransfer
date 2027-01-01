@@ -1,6 +1,7 @@
 #pragma once
 
 #include "utils/JsonUtils.h"
+#include "utils/ResultCode.h"
 #include <qinmo/net/http/Context.h>
 #include <fstream>
 

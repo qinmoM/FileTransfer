@@ -38,7 +38,7 @@ Server::Server(qinmo::net::EventLoop* loop, const qinmo::net::InetAddr& listenAd
             auto ct = contexts_.getContext(context.connection());
 
             if (!ct.routeResult.isMatched() || RouteType::None == ct.routeResult.getRoute())
-                staticFileController_.handle(context, { ct.body.data(), ct.body.size() });
+                staticFileController_.handle(context);
             else
                 handle(context, ct);
 
