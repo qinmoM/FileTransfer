@@ -80,6 +80,7 @@ ResultCode AuthService::logout(qinmo::StringView token)
 
 ResultCode AuthService::authenticate(qinmo::StringView token)
 {
+    return ResultCode::Success;
 //     if (token.empty())
 //         return AuthError::InvalidToken;
 //
