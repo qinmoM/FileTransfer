@@ -22,6 +22,7 @@ public:
     explicit StaticFileService(std::string root);
 
     Result readFile(qinmo::StringView path, std::string& content);
+    ;
 
 private:
     std::string root_;
