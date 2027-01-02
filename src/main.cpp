@@ -5,14 +5,14 @@ int main()
 {
     using namespace qinmo::net;
 
-    EventLoop loop;
     InetAddr addr;
     addr.setIP("192.168.204.90");
     addr.setPort(7129);
 
-    my::Server server(&loop, addr, 1);
+    my::Server server(addr, 1);
     server.start();
-    loop.loop();
+
+    EventLoop::run();
 
     return 0;
 }

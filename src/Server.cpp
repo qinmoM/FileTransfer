@@ -4,8 +4,8 @@
 namespace my
 {
 
-Server::Server(qinmo::net::EventLoop* loop, const qinmo::net::InetAddr& listenAddr, unsigned int numSubThread)
-    : server_(loop, listenAddr, numSubThread, false)
+Server::Server(const qinmo::net::InetAddr& listenAddr, unsigned int numSubThread)
+    : server_(listenAddr, numSubThread, false)
     , authController_(users_, sessions_)
     , staticFileController_("../res", users_, sessions_)
     , routes_(RouteType::None)

@@ -11,7 +11,7 @@ namespace my
 class Server
 {
 public:
-    Server(qinmo::net::EventLoop* loop, const qinmo::net::InetAddr& listenAddr, unsigned int numSubThread);
+    Server(const qinmo::net::InetAddr& listenAddr, unsigned int numSubThread);
     ~Server() = default;
 
     Server(const Server&) = delete;
